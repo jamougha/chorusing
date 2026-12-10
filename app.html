@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spanish pronunciation practice</title>
+<style>
+/* VOICE: a quiet lab instrument; precise, calm, nothing decorative
+   IDEA: a phonetics bench: the reference trace above, your trace below, like paired Praat windows
+   PICTURE: two stacked spectrograms with pitch lines and a moving playhead
+   COLOUR+TYPE: white and ink; blue is the reference, orange is you, red only while recording; system sans, tabular figures
+   LAYOUT: one column: phrase picker, big action button, the paired traces, replay buttons, then the reading guide */
+:root{color-scheme:light dark;--bg:#ffffff;--soft:#f3f4f6;--ink:#14161a;--mute:#5b626c;--rule:#e1e3e7;--ref:#1f4fd8;--you:#d4520e;--rec:#d92d20}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--soft:#181b21;--ink:#eceef1;--mute:#9ba3ae;--rule:#2a2e36;--ref:#86a2ff;--you:#ff9a5c;--rec:#ff5a4e}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 56px}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ref);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-phase="idle">
+<main>
+
+<style>
+header{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(24px,3.2vw,32px);line-height:1.1;margin:0;font-weight:650;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);font-size:14px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+select{height:50px;border:1px solid var(--rule);border-radius:10px;background:var(--soft);padding:0 12px;font-size:16px;cursor:pointer}
+#item{font-size:19px;font-weight:560}
+.focus{margin:10px 2px 18px;color:var(--mute);min-height:1.5em}
+.bar{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;margin-bottom:18px}
+#go{display:inline-flex;align-items:center;gap:10px;height:56px;min-width:168px;justify-content:center;padding:0 26px 0 20px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-size:18px;font-weight:600;cursor:pointer;position:relative}
+#go i{width:14px;height:14px;border-radius:50%;background:var(--rec);flex:none}
+[data-phase=listen] #go,[data-phase=compare] #go,[data-phase=busy] #go{background:var(--mute)}
+[data-phase=record] #go{background:var(--rec);color:#fff}
+[data-phase=record] #go i{background:#fff;border-radius:3px}
+[data-phase=record] #go::after{content:"";position:absolute;inset:-6px;border-radius:999px;border:2px solid var(--rec);animation:pulse 1.1s ease-out infinite}
+@keyframes pulse{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.07)}}
+#ab{height:56px;border-radius:999px;padding:0 22px 0 18px;font-size:18px;font-weight:600;gap:0}
+#ab .dot+.dot{margin:0 10px 0 -3px}
+.stat{flex:1 1 240px;display:grid;gap:7px}
+#status{font-size:15px;color:var(--mute)}
+#meter{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;visibility:hidden}
+[data-phase=record] #meter{visibility:visible}
+#meter i{display:block;height:100%;width:0;background:var(--rec)}
+</style>
+<header>
+  <h1>Spanish pronunciation practice</h1>
+  <p>Listen, repeat, compare. Recordings stay in this page.</p>
+</header>
+<div class="pick">
+  <select id="item" aria-label="Word or phrase"></select>
+  <select id="voice" aria-label="Reference voice"><option value="Martin">Martin</option><option value="Eva">Eva</option></select>
+</div>
+<p class="focus" id="focus"></p>
+<div class="bar">
+  <button id="go" type="button"><i></i><span>Start</span></button>
+  <button id="ab" class="btn" type="button" disabled aria-label="Play reference, then you"><span class="dot" style="background:var(--ref)"></span><span class="dot" style="background:var(--you)"></span>A–B</button>
+  <div class="stat"><div id="status">Press Start or Space. You'll hear the reference, then a beep, then it records.</div><div id="meter"><i></i></div></div>
+</div>
+
+<style>
+.viz{border:1px solid var(--rule);border-radius:14px;padding:12px 14px 14px;background:var(--bg)}
+.vtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.tabs,.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px}
+.tabs button,.seg button{border:0;background:none;height:38px;padding:0 14px;border-radius:8px;cursor:pointer;font-size:15px;color:var(--mute)}
+.tabs [aria-selected=true],.seg [aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.opts{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.opts[hidden],[hidden]{display:none!important}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:15px;color:var(--mute);cursor:pointer;min-height:38px}
+.chk input{width:18px;height:18px;accent-color:var(--ref)}
+.lane{margin-top:8px}
+.lh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;min-height:34px}
+.lh span.info{color:var(--mute)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.fig{position:relative;height:190px}
+.fig.tall{height:300px;margin-top:8px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.takes{display:inline-flex;gap:4px;margin-left:auto;align-items:center}
+.chip{min-width:34px;height:34px;border:1px solid var(--rule);border-radius:8px;background:none;cursor:pointer;font-size:14px;color:var(--mute)}
+.chip[aria-pressed=true]{border-color:var(--you);color:var(--ink);font-weight:600}
+.legend{margin:8px 0 0;font-size:14px;color:var(--mute);display:flex;gap:6px 18px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.replay{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);cursor:pointer;font-size:15px;display:inline-flex;align-items:center;gap:8px}
+.btn:disabled{opacity:.4;cursor:default}
+.keys{margin:12px 2px 0;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.fig{height:150px}.fig.tall{height:240px}.takes{margin-left:0}}
+</style>
+<section class="viz" aria-label="Comparison">
+  <div class="vtop">
+    <div class="tabs" role="tablist"><button role="tab" id="tSpec" aria-selected="true">Spectrogram</button><button role="tab" id="tPitch" aria-selected="false">Pitch</button></div>
+    <div class="opts" id="oSpec">
+      <div class="seg" role="group" aria-label="Top frequency"><button data-f="5000" aria-pressed="true">5 kHz</button><button data-f="8000" aria-pressed="false">8 kHz</button></div>
+      <label class="chk"><input type="checkbox" id="pl" checked> Pitch line</label>
+    </div>
+    <div class="opts" id="oPitch" hidden><label class="chk"><input type="checkbox" id="sl" checked> Stretch to same length</label></div>
+  </div>
+  <div id="pSpec">
+    <div class="lane">
+      <div class="lh"><span class="dot" style="background:var(--ref)"></span><b>Reference</b><span class="info" id="refInfo"></span></div>
+      <div class="fig"><canvas id="cRef"></canvas><canvas id="oRef"></canvas></div>
+    </div>
+    <div class="lane">
+      <div class="lh"><span class="dot" style="background:var(--you)"></span><b>You</b><span class="info" id="youInfo"></span><span class="takes" id="takes"></span></div>
+      <div class="fig"><canvas id="cYou"></canvas><canvas id="oYou"></canvas></div>
+    </div>
+  </div>
+  <div id="pPitch" hidden>
+    <div class="fig tall"><canvas id="cPitch"></canvas></div>
+    <p class="legend" id="legend"></p>
+  </div>
+  <div class="replay">
+    <button class="btn" id="bRef" type="button"><span class="dot" style="background:var(--ref)"></span>Reference</button>
+    <button class="btn" id="bYou" type="button" disabled><span class="dot" style="background:var(--you)"></span>You</button>
+    <button class="btn" id="bAba" type="button" disabled>A–B–A</button>
+    <button class="btn" id="bSave" type="button" disabled>Save take (.wav)</button>
+  </div>
+  <p class="keys">Keys: Space start or try again · B reference then you · R reference · Y you · A reference–you–reference · ← → previous or next item</p>
+</section>
+
+<style>
+details{margin-top:22px;border-top:1px solid var(--rule);padding-top:14px}
+summary{cursor:pointer;font-weight:600;font-size:17px;min-height:32px}
+details ul{padding-left:1.2em;margin:10px 0 0;max-width:72ch}
+details li{margin:6px 0}
+.err{color:var(--rec)!important}
+</style>
+<details>
+  <summary>How to read the pictures</summary>
+  <ul>
+    <li><b>Vowels</b> show as dark horizontal bands (formants). A Spanish vowel keeps its bands level from start to finish. An English-style glide, like [oʊ] in <i>no</i> or [eɪ] in <i>tomate</i>, shows the bands bending at the end.</li>
+    <li>[i] and [e] have a wide gap between the two lowest bands; [o] and [u] have both bands low and close together; [a] has them close together in the middle.</li>
+    <li><b>Tap and trill:</b> the tap in <i>pero</i> is one brief pale gap in the bands. The trill in <i>perro</i> is two to four regular stripes.</li>
+    <li><b>Aspiration:</b> after an English-style [pʰ] or [tʰ] there's a stretch of faint noise before the vowel bands begin. In Spanish the bands start almost straight after the burst.</li>
+    <li><b>Soft b, d, g:</b> the bands fade but carry on through the consonant. A hard stop shows a blank gap followed by a thin vertical spike.</li>
+    <li><b>Fricatives:</b> [θ] is faint, spread-out noise; [s] is darker noise concentrated high up (switch to 8 kHz to see it); [x] noise sits lower and rougher.</li>
+    <li><b>Pitch:</b> stressed syllables usually carry a rise or a peak, though in Spanish the peak often lands just after the stressed syllable. The Pitch tab plots both voices in semitones from each speaker's own median, so a higher and a lower voice can be compared directly.</li>
+  </ul>
+</details>
+</main>
+
+<script>
+{
+const DATA = __DATA__;
+const $ = s => document.querySelector(s);
+const sel = $('#item'), vsel = $('#voice'), go = $('#go'), statusEl = $('#status'), meterEl = $('#meter>i');
+const st = {idx: 0, voice: 'Martin', phase: 'idle', ref: null, refP: null, takes: {}, cur: -1, view: 'spec', fmax: 5000, pitchOn: true, stretch: true};
+const M = {L: 46, R: 42, T: 6, B: 20};
+let ctx = null, mic = null, cap = null, token = 0, playing = [], anim = 0, level = 0;
+const refCache = new Map();
+const decoder = new OfflineAudioContext(1, 1, 44100);
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = {get(k) { try { return localStorage.getItem('pp.' + k) } catch { return null } }, set(k, v) { try { localStorage.setItem('pp.' + k, v) } catch {} }};
+
+/* ---------- item list ---------- */
+const groups = [...new Set(DATA.map(d => d.group))];
+sel.innerHTML = groups.map(g => `<optgroup label="${esc(g)}">` +
+  DATA.map((d, i) => d.group === g ? `<option value="${i}">${esc(d.text)}</option>` : '').join('') + '</optgroup>').join('');
+
+/* ---------- audio basics ---------- */
+async function ensureAudio() {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'suspended') await ctx.resume();
+}
+async function ensureMic() {
+  if (mic) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('nomedia'), {name: 'NoMedia'});
+  const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1}});
+  const src = ctx.createMediaStreamSource(stream);
+  const proc = ctx.createScriptProcessor(1024, 1, 1);
+  const mute = ctx.createGain(); mute.gain.value = 0;
+  src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+  proc.onaudioprocess = e => { if (cap) onChunk(e.inputBuffer.getChannelData(0)); };
+  mic = {stream, src, proc};
+}
+function micError(e) {
+  if (e.name === 'NotAllowedError' || e.name === 'SecurityError') return 'Microphone access was blocked. Allow it in the browser’s site settings, then try again.';
+  if (e.name === 'NotFoundError') return 'No microphone found.';
+  if (e.name === 'NoMedia') return 'This browser won’t give the page a microphone here. Open the file in Chrome or Firefox on a computer.';
+  return 'Couldn’t open the microphone (' + e.name + ').';
+}
+async function decodeUri(uri) {
+  const b = atob(uri.slice(uri.indexOf(',') + 1)), u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return decoder.decodeAudioData(u.buffer);
+}
+function play(buf, who) {
+  return new Promise(res => {
+    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination);
+    const p = {s, who, t0: ctx.currentTime + 0.03, dur: buf.duration, res};
+    playing.push(p);
+    s.onended = () => { playing = playing.filter(q => q !== p); res(); };
+    s.start(p.t0); tick();
+  });
+}
+function stopPlayback() {
+  for (const p of playing) { p.s.onended = null; try { p.s.stop() } catch {} p.res(); }
+  playing = [];
+}
+function beep() {
+  return new Promise(r => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+    o.frequency.value = 880;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.07, t + 0.01); g.gain.linearRampToValueAtTime(0, t + 0.08);
+    o.connect(g); g.connect(ctx.destination); o.onended = r; o.start(t); o.stop(t + 0.09);
+  });
+}
+
+/* ---------- analysis: 16 kHz, wideband spectrogram, YIN pitch ---------- */
+async function to16k(buf) {
+  const SR = 16000, n = Math.max(1, Math.ceil(buf.duration * SR));
+  const oc = new OfflineAudioContext(1, n, SR), s = oc.createBufferSource();
+  s.buffer = buf; s.connect(oc.destination); s.start();
+  return (await oc.startRendering()).getChannelData(0);
+}
+async function analyse(buf) {
+  const x = await to16k(buf);
+  return {dur: buf.duration, sp: spectro(x), p: pitch(x)};
+}
+function makeFFT(N) {
+  const lv = Math.log2(N), rev = new Uint32Array(N), cs = new Float32Array(N / 2), sn = new Float32Array(N / 2);
+  for (let i = 0; i < N; i++) { let r = 0, x = i; for (let j = 0; j < lv; j++) { r = (r << 1) | (x & 1); x >>= 1 } rev[i] = r }
+  for (let i = 0; i < N / 2; i++) { cs[i] = Math.cos(2 * Math.PI * i / N); sn[i] = -Math.sin(2 * Math.PI * i / N) }
+  return (re, im) => {
+    for (let i = 0; i < N; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t } }
+    for (let size = 2; size <= N; size <<= 1) {
+      const h = size >> 1, step = N / size;
+      for (let i = 0; i < N; i += size) for (let j = 0, k = 0; j < h; j++, k += step) {
+        const a = i + j, b = a + h, tr = re[b] * cs[k] - im[b] * sn[k], ti = re[b] * sn[k] + im[b] * cs[k];
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+      }
+    }
+  };
+}
+const NFFT = 512, fft = makeFFT(NFFT);
+function spectro(x) {
+  const SR = 16000, W = 96, H = 32, bins = NFFT / 2;             // 6 ms Gaussian window, 2 ms hop
+  const n = Math.max(1, Math.floor((x.length - W) / H) + 1);
+  const w = new Float32Array(W);
+  for (let i = 0; i < W; i++) { const t = (i - (W - 1) / 2) / ((W - 1) / 2); w[i] = Math.exp(-4.5 * t * t) }
+  const db = new Float32Array(n * bins), re = new Float32Array(NFFT), im = new Float32Array(NFFT);
+  let mx = -1e9;
+  for (let f = 0; f < n; f++) {
+    re.fill(0); im.fill(0);
+    const o = f * H;
+    for (let i = 0; i < W; i++) { const k = o + i; re[i] = ((x[k] || 0) - 0.95 * (k > 0 ? x[k - 1] : 0)) * w[i] }   // pre-emphasis
+    fft(re, im);
+    for (let k = 0; k < bins; k++) { const v = 10 * Math.log10(re[k] * re[k] + im[k] * im[k] + 1e-14); db[f * bins + k] = v; if (v > mx) mx = v }
+  }
+  return {n, bins, hop: H / SR, off: W / 2 / SR, binHz: SR / NFFT, db, mx};
+}
+function pitch(x) {
+  const SR = 16000, W = 400, H = 160, T0 = 32, T1 = 267;         // 25 ms window, 10 ms hop, 60-500 Hz
+  const n = Math.max(0, Math.floor((x.length - W - T1) / H) + 1);
+  const f = new Float32Array(n), e = new Float32Array(n), d = new Float32Array(T1 + 1);
+  let emax = 0;
+  for (let fr = 0; fr < n; fr++) { const o = fr * H; let s = 0; for (let i = 0; i < W; i++) s += x[o + i] * x[o + i]; e[fr] = Math.sqrt(s / W); if (e[fr] > emax) emax = e[fr] }
+  for (let fr = 0; fr < n; fr++) {
+    if (e[fr] < emax * 0.02) continue;
+    const o = fr * H; let run = 0; d[0] = 1;
+    for (let t = 1; t <= T1; t++) {
+      let s = 0;
+      for (let i = 0; i < W; i++) { const q = x[o + i] - x[o + i + t]; s += q * q }
+      run += s; d[t] = run > 0 ? s * t / run : 1;
+    }
+    let best = -1;
+    for (let t = T0; t <= T1; t++) if (d[t] < 0.15) { while (t < T1 && d[t + 1] < d[t]) t++; best = t; break }
+    if (best < 0) { let m = 1, mt = -1; for (let t = T0; t <= T1; t++) if (d[t] < m) { m = d[t]; mt = t } if (m < 0.3) best = mt }
+    if (best < 0) continue;
+    let tt = best;
+    if (best > T0 && best < T1) { const a = d[best - 1], b = d[best], c = d[best + 1], den = a - 2 * b + c; if (den > 0) tt = best + 0.5 * (a - c) / den }
+    f[fr] = SR / tt;
+  }
+  const median = arr => { const v = [...arr].filter(a => a > 0).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : 0 };
+  const gmed = median(f), dist = (a, b) => Math.abs(Math.log(a / b));
+  for (let i = 0; i < n;) {                                        // octave errors: fix by continuity within each voiced run
+    if (!f[i]) { i++; continue }
+    let j = i; while (j < n && f[j]) j++;
+    const run = f.subarray(i, j); let rm = median(run);
+    if (rm > gmed * 2) { for (let k = 0; k < run.length; k++) run[k] /= 2; rm /= 2 }        // whole run an octave high
+    else if (rm < gmed * 0.5) { for (let k = 0; k < run.length; k++) run[k] *= 2; rm *= 2 } // or an octave low
+    let a = 0; for (let k = 1; k < run.length; k++) if (dist(run[k], rm) < dist(run[a], rm)) a = k;
+    const fix = (v, prev) => { for (const m of [0.5, 2]) if (dist(v * m, prev) < dist(v, prev)) v *= m; return dist(v, prev) > 0.3 ? 0 : v };
+    for (const dir of [1, -1]) {
+      let prev = run[a];
+      for (let k = a + dir; k >= 0 && k < run.length; k += dir) { const v = fix(run[k], prev); run[k] = v; if (v) prev = v }
+    }
+    i = j;
+  }
+  for (let i = 0; i < n;) {                                        // drop voiced runs under 40 ms
+    if (!f[i]) { i++; continue }
+    let j = i; while (j < n && f[j]) j++;
+    if (j - i < 4) for (let k = i; k < j; k++) f[k] = 0;
+    i = j;
+  }
+  const g = f.slice();
+  for (let i = 1; i < n - 1; i++) if (f[i - 1] && f[i] && f[i + 1]) g[i] = [f[i - 1], f[i], f[i + 1]].sort((p, q) => p - q)[1];
+  return {f: g, off: W / 2 / SR, hop: H / SR, med: median(g)};
+}
+
+/* ---------- recording with automatic stop ---------- */
+function startCapture(maxDur) {
+  cap = {chunks: [], lv: [], n: 0, sr: ctx.sampleRate, noise: 0, voiced: 0, speechAt: -1, lastLoud: 0, maxDur, tok: token};
+  tick();
+}
+function onChunk(d) {
+  const c = cap;
+  c.chunks.push(new Float32Array(d)); c.n += d.length;
+  let e = 0; for (let i = 0; i < d.length; i++) e += d[i] * d[i];
+  const r = Math.sqrt(e / d.length), t = c.n / c.sr;
+  c.lv.push(r); level = r;
+  if (c.lv.length === 8) c.noise = c.lv.slice().sort((a, b) => a - b)[3];
+  if (c.lv.length < 8) return;
+  c.noise = Math.min(c.noise, Math.max(r, 1e-5));                  // adapts down if you started talking straight away
+  const th = Math.max(c.noise * 4, 0.0025);
+  if (r > th) { if (++c.voiced >= 3 && c.speechAt < 0) c.speechAt = t; c.lastLoud = t } else c.voiced = 0;
+  if (c.speechAt >= 0 && t - c.lastLoud > 0.9) endCapture('auto');
+  else if (c.speechAt < 0 && t > 6) endCapture('nospeech');
+  else if ((c.speechAt >= 0 && t - c.speechAt > c.maxDur) || t > 25) endCapture('max');
+}
+function endCapture(why) { const c = cap; cap = null; if (c) setTimeout(() => finishTake(c, why), 0) }
+function trim(x, sr) {
+  let mean = 0; for (const v of x) mean += v; mean /= x.length || 1;
+  const n = Math.round(sr * 0.01), F = Math.floor(x.length / n);
+  if (F < 8) return null;
+  const db = new Float32Array(F); let pk = -200;
+  for (let f = 0; f < F; f++) { let e = 0; for (let i = f * n; i < (f + 1) * n; i++) { const v = x[i] - mean; e += v * v } db[f] = 10 * Math.log10(e / n + 1e-12); if (db[f] > pk) pk = db[f] }
+  const nf = Array.from(db).sort((a, b) => a - b)[Math.floor(F * 0.1)];
+  if (pk - nf < 12) return null;
+  const th = Math.max(nf + 9, pk - 42);
+  let a = 0; while (a < F && db[a] <= th) a++;
+  let b = F - 1; while (b > a && db[b] <= th) b--;
+  const s0 = Math.max(0, (a - 10) * n), s1 = Math.min(x.length, (b + 15) * n);
+  const y = new Float32Array(s1 - s0);
+  for (let i = 0; i < y.length; i++) y[i] = x[s0 + i] - mean;
+  let sum = 0, cnt = 0; for (let f = a; f <= b; f++) if (db[f] > pk - 30) { sum += db[f]; cnt++ }
+  let peak = 1e-9; for (const v of y) if (Math.abs(v) > peak) peak = Math.abs(v);
+  const g = Math.min(10 ** ((-20 - sum / cnt) / 20), 0.89 / peak);    // match the reference level (about -20 dBFS)
+  const fd = Math.min(n, y.length >> 2);
+  for (let i = 0; i < y.length; i++) y[i] *= g;
+  for (let i = 0; i < fd; i++) { y[i] *= i / fd; y[y.length - 1 - i] *= i / fd }
+  return y;
+}
+async function finishTake(c, why) {
+  if (c.tok !== token) return;
+  if (why === 'nospeech') return setPhase('idle', 'Didn’t hear anything. Check the microphone and try again.', true);
+  setPhase('busy');
+  const x = new Float32Array(c.n); let o = 0;
+  for (const ch of c.chunks) { x.set(ch, o); o += ch.length }
+  const y = trim(x, c.sr);
+  if (!y) return setPhase('idle', 'Couldn’t find speech in that recording. Try again a little louder.', true);
+  const buf = ctx.createBuffer(1, y.length, c.sr); buf.copyToChannel(y, 0);
+  const an = await analyse(buf);
+  if (c.tok !== token) return;
+  const list = st.takes[st.idx] || (st.takes[st.idx] = []);
+  list.push({buf, an}); if (list.length > 5) list.shift();
+  st.cur = list.length - 1;
+  renderTakes(); draw();
+  setPhase('compare');
+  const tk = token;
+  await play(st.ref.buf, 'ref'); if (tk !== token) return;
+  await sleep(350); if (tk !== token) return;
+  await play(buf, 'you'); if (tk !== token) return;
+  setPhase('done');
+}
+
+/* ---------- the main cycle ---------- */
+async function run() {
+  if (st.phase === 'record') return endCapture('manual');
+  if (st.phase === 'listen' || st.phase === 'compare' || st.phase === 'busy') return cancel();
+  const tk = ++token; stopPlayback();
+  try { await ensureAudio(); await ensureMic() } catch (e) { return setPhase('idle', micError(e), true) }
+  const r = await st.refP; if (tk !== token) return;
+  setPhase('listen');
+  await play(r.buf, 'ref'); if (tk !== token) return;
+  await sleep(150); await beep(); await sleep(130); if (tk !== token) return;
+  setPhase('record');
+  startCapture(r.buf.duration * 2.5 + 1.5);
+}
+function cancel() { token++; cap = null; stopPlayback(); setPhase(curTake() ? 'done' : 'idle') }
+async function replay(which) {
+  const t = curTake();
+  if (!st.ref || (which !== 'ref' && !t)) return;
+  if (st.phase === 'record' || st.phase === 'busy') return;
+  const tk = ++token; stopPlayback(); await ensureAudio();
+  if (st.phase !== 'done' && st.phase !== 'idle') setPhase(t ? 'done' : 'idle');
+  const seq = which === 'ref' ? [['ref']] : which === 'you' ? [['you']] : which === 'ab' ? [['ref'], ['you']] : [['ref'], ['you'], ['ref']];
+  for (let i = 0; i < seq.length; i++) {
+    if (i) { await sleep(350); if (tk !== token) return }
+    const who = seq[i][0];
+    await play(who === 'ref' ? st.ref.buf : t.buf, who); if (tk !== token) return;
+  }
+}
+const curTake = () => (st.takes[st.idx] || [])[st.cur];
+
+/* ---------- UI state ---------- */
+function setPhase(p, msg, isErr) {
+  st.phase = p; document.body.dataset.phase = p;
+  const has = !!curTake();
+  go.querySelector('span').textContent = {idle: has ? 'Try again' : 'Start', listen: 'Listening…', record: 'Stop', busy: 'Analysing…', compare: 'Comparing…', done: 'Try again'}[p];
+  statusEl.textContent = msg || {
+    idle: has ? 'Press Try again or Space.' : 'Press Start or Space. You’ll hear the reference, then a beep, then it records.',
+    listen: 'Listen to the reference. Click to cancel.',
+    record: 'Speak now. It stops by itself after a short pause, or click Stop.',
+    busy: 'Analysing…', compare: 'Reference, then you.',
+    done: 'Replay below, or press Try again.'}[p];
+  statusEl.classList.toggle('err', !!isErr);
+  $('#bRef').disabled = !st.ref;
+  $('#bYou').disabled = $('#bAba').disabled = $('#bSave').disabled = $('#ab').disabled = !has;
+  if (p === 'record') tick();
+}
+function selectItem(i) {
+  if (st.phase !== 'idle' && st.phase !== 'done') cancel();
+  token++; stopPlayback();
+  st.idx = (i + DATA.length) % DATA.length; sel.value = st.idx; store.set('idx', st.idx);
+  st.cur = (st.takes[st.idx] || []).length - 1;
+  $('#focus').textContent = DATA[st.idx].focus;
+  loadRef(); renderTakes(); setPhase(curTake() ? 'done' : 'idle');
+}
+function loadRef() {
+  const key = st.idx + '|' + st.voice, want = key;
+  st.ref = null; draw();
+  if (!refCache.has(key)) refCache.set(key, (async () => { const buf = await decodeUri(DATA[st.idx].clips[st.voice]); return {buf, an: await analyse(buf)} })());
+  st.refP = refCache.get(key);
+  st.refP.then(r => { if (st.idx + '|' + st.voice === want) { st.ref = r; draw(); setPhase(st.phase) } });
+}
+function renderTakes() {
+  const list = st.takes[st.idx] || [];
+  $('#takes').innerHTML = list.length > 1 ? list.map((_, i) => `<button class="chip" type="button" data-t="${i}" aria-pressed="${i === st.cur}" aria-label="Take ${i + 1}">${i + 1}</button>`).join('') : '';
+}
+
+/* ---------- drawing ---------- */
+const hex = h => { h = h.trim().replace('#', ''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)) };
+let COL = null;
+function colors() {
+  if (COL) return COL;
+  const cs = getComputedStyle(document.documentElement), v = k => cs.getPropertyValue(k).trim();
+  return COL = {bg: v('--bg'), soft: v('--soft'), ink: v('--ink'), mute: v('--mute'), rule: v('--rule'), ref: v('--ref'), you: v('--you'), bgRGB: hex(v('--bg')), inkRGB: hex(v('--ink')), dark: matchMedia('(prefers-color-scheme: dark)').matches};
+}
+function fit(c) {
+  const r = c.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
+  if (c.width !== W || c.height !== H) { c.width = W; c.height = H }
+  return {W, H, dpr, g: c.getContext('2d')};
+}
+const sharedT = () => Math.max(0.6, st.ref ? st.ref.an.dur : 0, curTake() ? curTake().an.dur : 0);
+function specImage(an) {
+  const C = colors(), key = st.fmax + '|' + C.dark;
+  if (an._img && an._key === key) return an._img;
+  const s = an.sp, kmax = Math.min(s.bins, Math.round(st.fmax / s.binHz));
+  const cv = document.createElement('canvas'); cv.width = s.n; cv.height = kmax;
+  const g = cv.getContext('2d'), im = g.createImageData(s.n, kmax), D = im.data;
+  const [br, bg, bb] = C.bgRGB, [ir, ig, ib] = C.inkRGB, range = 50, lo = s.mx - range;
+  for (let f = 0; f < s.n; f++) for (let k = 0; k < kmax; k++) {
+    let v = (s.db[f * s.bins + k] - lo) / range; v = v < 0 ? 0 : v > 1 ? 1 : v; v = Math.pow(v, 1.15);
+    const p = ((kmax - 1 - k) * s.n + f) * 4;
+    D[p] = br + (ir - br) * v; D[p + 1] = bg + (ig - bg) * v; D[p + 2] = bb + (ib - bb) * v; D[p + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  an._img = cv; an._key = key; return cv;
+}
+const PLO = 60, PHI = 500, py = (f, top, h) => top + h * (1 - Math.log(f / PLO) / Math.log(PHI / PLO));
+function timeTicks(g, C, dpr, L, pw, y, T) {
+  const step = T <= 1.3 ? 0.2 : T <= 3.2 ? 0.5 : 1;
+  g.fillStyle = C.mute; g.font = `${12 * dpr}px system-ui,sans-serif`; g.textBaseline = 'top';
+  for (let t = 0; t <= T + 1e-6; t += step) {
+    const x = L + pw * t / T; g.fillRect(x, y, dpr, 4 * dpr);
+    g.textAlign = t === 0 ? 'left' : 'center'; g.fillText(t.toFixed(1) + (t === 0 ? ' s' : ''), x, y + 5 * dpr);
+  }
+}
+function drawSpec(c, an, who) {
+  const {W, H, dpr, g} = fit(c), C = colors();
+  const L = M.L * dpr, R = M.R * dpr, T = M.T * dpr, B = M.B * dpr, pw = W - L - R, ph = H - T - B;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = an ? C.bg : C.soft; g.fillRect(L, T, pw, ph);
+  if (an) { g.strokeStyle = C.rule; g.lineWidth = dpr; g.strokeRect(L - dpr / 2, T - dpr / 2, pw + dpr, ph + dpr) }
+  g.font = `${12 * dpr}px system-ui,sans-serif`; g.fillStyle = C.mute; g.textAlign = 'right'; g.textBaseline = 'middle';
+  const kstep = st.fmax > 5000 ? 2000 : 1000;
+  for (let k = 0; k <= st.fmax; k += kstep) { const y = T + ph * (1 - k / st.fmax); g.fillText(k / 1000 + (k === st.fmax ? ' kHz' : ''), L - 5 * dpr, Math.max(T + 6 * dpr, Math.min(T + ph - 6 * dpr, y))) }
+  if (!an) {
+    g.textAlign = 'center'; g.font = `${14 * dpr}px system-ui,sans-serif`;
+    g.fillText(who === 'you' ? 'Your recording will appear here' : 'Loading…', L + pw / 2, T + ph / 2);
+    return;
+  }
+  const Tt = sharedT(), img = specImage(an), w = pw * (an.sp.n * an.sp.hop) / Tt, x0 = L + pw * an.sp.off / Tt;
+  g.imageSmoothingEnabled = true; g.drawImage(img, x0, T, Math.min(w, L + pw - x0), ph);
+  timeTicks(g, C, dpr, L, pw, T + ph, Tt);
+  if (!st.pitchOn) return;
+  const col = who === 'ref' ? C.ref : C.you;
+  g.textAlign = 'left'; g.fillStyle = col;
+  for (const hz of [75, 100, 150, 200, 300, 400]) g.fillText(hz, L + pw + 5 * dpr, py(hz, T, ph));
+  g.textBaseline = 'top'; g.fillText('Hz', L + pw + 5 * dpr, T);
+  const p = an.p, path = new Path2D();
+  let on = false;
+  for (let i = 0; i < p.f.length; i++) {
+    if (!p.f[i]) { on = false; continue }
+    const x = L + pw * (p.off + i * p.hop) / Tt, y = py(p.f[i], T, ph);
+    on ? path.lineTo(x, y) : path.moveTo(x, y); on = true;
+  }
+  g.lineJoin = g.lineCap = 'round';
+  g.strokeStyle = C.bg; g.lineWidth = 5 * dpr; g.stroke(path);
+  g.strokeStyle = col; g.lineWidth = 2.5 * dpr; g.stroke(path);
+}
+function semis(an) {
+  const p = an.p, pts = [];
+  if (!p.med) return pts;
+  for (let i = 0; i < p.f.length; i++) pts.push(p.f[i] ? [p.off + i * p.hop, 12 * Math.log2(p.f[i] / p.med)] : null);
+  return pts;
+}
+function drawPitch() {
+  const c = $('#cPitch'), {W, H, dpr, g} = fit(c), C = colors();
+  const L = 44 * dpr, R = 14 * dpr, T = 12 * dpr, B = 26 * dpr, pw = W - L - R, ph = H - T - B;
+  g.clearRect(0, 0, W, H);
+  const sets = [[st.ref && st.ref.an, C.ref], [curTake() && curTake().an, C.you]].filter(s => s[0]).map(([an, col]) => ({an, col, pts: semis(an)}));
+  let lo = -6, hi = 6;
+  for (const s of sets) for (const q of s.pts) if (q) { lo = Math.min(lo, Math.floor(q[1]) - 1); hi = Math.max(hi, Math.ceil(q[1]) + 1) }
+  lo = Math.max(lo, -18); hi = Math.min(hi, 18);
+  const Y = v => T + ph * (hi - v) / (hi - lo);
+  g.fillStyle = C.soft; g.fillRect(L, T, pw, ph);
+  g.font = `${12 * dpr}px system-ui,sans-serif`; g.textAlign = 'right'; g.textBaseline = 'middle';
+  const stp = hi - lo > 16 ? 4 : 2;
+  for (let v = Math.ceil(lo / stp) * stp; v <= hi; v += stp) {
+    g.fillStyle = v === 0 ? C.mute : C.rule; g.fillRect(L, Math.round(Y(v)), pw, v === 0 ? dpr * 1.5 : dpr);
+    g.fillStyle = C.mute; g.fillText((v > 0 ? '+' : '') + v, L - 6 * dpr, Y(v));
+  }
+  g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('semitones from median', L + 6 * dpr, T + 4 * dpr);
+  let Tt = sharedT();
+  const span = pts => { let a = -1, b = -1; pts.forEach((q, i) => { if (q) { if (a < 0) a = i; b = i } }); return a < 0 ? null : [pts[a][0], pts[b][0]] };
+  if (st.stretch) {
+    g.textBaseline = 'top'; g.textAlign = 'left'; g.fillText('start of voicing', L, T + ph + 6 * dpr);
+    g.textAlign = 'right'; g.fillText('end', L + pw, T + ph + 6 * dpr);
+  } else timeTicks(g, C, dpr, L, pw, T + ph, Tt);
+  for (const s of sets) {
+    const sp = span(s.pts); if (!sp) continue;
+    const X = t => st.stretch ? L + pw * (t - sp[0]) / Math.max(1e-3, sp[1] - sp[0]) : L + pw * t / Tt;
+    const path = new Path2D(); let on = false;
+    for (const q of s.pts) { if (!q) { on = false; continue } on ? path.lineTo(X(q[0]), Y(q[1])) : path.moveTo(X(q[0]), Y(q[1])); on = true }
+    g.lineJoin = g.lineCap = 'round'; g.strokeStyle = s.col; g.lineWidth = 3 * dpr; g.stroke(path);
+  }
+  const lg = [];
+  if (st.ref) lg.push(`<span><i class="dot" style="background:var(--ref)"></i>Reference: median ${Math.round(st.ref.an.p.med) || '–'} Hz</span>`);
+  if (curTake()) lg.push(`<span><i class="dot" style="background:var(--you)"></i>You: median ${Math.round(curTake().an.p.med) || '–'} Hz</span>`);
+  $('#legend').innerHTML = lg.join('');
+}
+function drawHeads() {
+  const C = colors();
+  for (const [id, who] of [['#oRef', 'ref'], ['#oYou', 'you']]) {
+    const {W, H, dpr, g} = fit($(id)); g.clearRect(0, 0, W, H);
+    const p = playing.find(q => q.who === who);
+    if (!p || st.view !== 'spec') continue;
+    const t = ctx.currentTime - p.t0; if (t < 0 || t > p.dur) continue;
+    const L = M.L * dpr, pw = W - L - M.R * dpr, x = L + pw * t / sharedT();
+    g.fillStyle = C[who]; g.fillRect(x - dpr, M.T * dpr, 2 * dpr, H - (M.T + M.B) * dpr);
+  }
+  meterEl.style.width = st.phase === 'record' ? Math.max(0, Math.min(100, (20 * Math.log10(level + 1e-9) + 60) / 60 * 100)) + '%' : '0';
+}
+function tick() {
+  if (anim) return;
+  const step = () => { anim = 0; drawHeads(); if (playing.length || st.phase === 'record') anim = requestAnimationFrame(step) };
+  anim = requestAnimationFrame(step);
+}
+function draw() {
+  const t = curTake(), fmt = an => an.dur.toFixed(2) + ' s';
+  $('#refInfo').textContent = st.ref ? `${st.voice} · ${fmt(st.ref.an)}` : st.voice;
+  $('#youInfo').textContent = t ? `take ${st.cur + 1} · ${fmt(t.an)}` : '';
+  if (st.view === 'spec') { drawSpec($('#cRef'), st.ref && st.ref.an, 'ref'); drawSpec($('#cYou'), t && t.an, 'you') }
+  else drawPitch();
+}
+function wav(buf) {
+  const x = buf.getChannelData(0), sr = buf.sampleRate, n = x.length, b = new ArrayBuffer(44 + n * 2), v = new DataView(b);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)) };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) { const s = Math.max(-1, Math.min(1, x[i])); v.setInt16(44 + i * 2, s < 0 ? s * 32768 : s * 32767, true) }
+  return new Blob([b], {type: 'audio/wav'});
+}
+
+/* ---------- events ---------- */
+go.addEventListener('click', run);
+sel.addEventListener('change', () => { selectItem(+sel.value); sel.blur() });
+vsel.addEventListener('change', () => { st.voice = vsel.value; store.set('voice', st.voice); token++; stopPlayback(); loadRef(); vsel.blur() });
+$('#bRef').addEventListener('click', () => replay('ref'));
+$('#bYou').addEventListener('click', () => replay('you'));
+$('#bAba').addEventListener('click', () => replay('aba'));
+$('#ab').addEventListener('click', () => replay('ab'));
+$('#bSave').addEventListener('click', () => {
+  const t = curTake(); if (!t) return;
+  const a = document.createElement('a'), d = new Date(), p = n => String(n).padStart(2, '0');
+  a.href = URL.createObjectURL(wav(t.buf));
+  a.download = `take ${DATA[st.idx].text.replace(/[^\p{L}\p{N} ]+/gu, '').trim()} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}${p(d.getMinutes())}.wav`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+$('#takes').addEventListener('click', e => {
+  const b = e.target.closest('[data-t]'); if (!b) return;
+  st.cur = +b.dataset.t; renderTakes(); draw(); replay('you');
+});
+for (const [id, view] of [['#tSpec', 'spec'], ['#tPitch', 'pitch']]) $(id).addEventListener('click', () => {
+  st.view = view;
+  $('#tSpec').setAttribute('aria-selected', view === 'spec'); $('#tPitch').setAttribute('aria-selected', view === 'pitch');
+  $('#pSpec').hidden = $('#oSpec').hidden = view !== 'spec'; $('#pPitch').hidden = $('#oPitch').hidden = view !== 'pitch';
+  store.set('view', view); draw();
+});
+document.querySelectorAll('.seg [data-f]').forEach(b => b.addEventListener('click', () => {
+  st.fmax = +b.dataset.f; document.querySelectorAll('.seg [data-f]').forEach(o => o.setAttribute('aria-pressed', o === b)); draw();
+}));
+$('#pl').addEventListener('change', e => { st.pitchOn = e.target.checked; draw() });
+$('#sl').addEventListener('change', e => { st.stretch = e.target.checked; draw() });
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('select,input,textarea')) return;
+  if (e.code === 'Space') { if (e.target.closest('button')) return; e.preventDefault(); run() }
+  else if (e.key === 'r' || e.key === 'R') replay('ref');
+  else if (e.key === 'y' || e.key === 'Y') replay('you');
+  else if (e.key === 'a' || e.key === 'A') replay('aba');
+  else if (e.key === 'b' || e.key === 'B') replay('ab');
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); selectItem(st.idx + (e.key === 'ArrowRight' ? 1 : -1)) }
+});
+const ro = new ResizeObserver(() => draw()); ro.observe($('.viz'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { COL = null; draw() });
+
+/* ---------- start ---------- */
+const sv = store.get('voice'); if (sv === 'Martin' || sv === 'Eva') { st.voice = sv; vsel.value = sv }
+const si = +store.get('idx');
+selectItem(Number.isInteger(si) && si >= 0 && si < DATA.length ? si : 0);
+if (store.get('view') === 'pitch') $('#tPitch').click();
+}
+</script>
+</body>
+</html>
