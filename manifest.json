@@ -1,0 +1,552 @@
+[
+ {
+  "group": "Vowels",
+  "text": "no",
+  "focus": "One pure /o/: no glide to [oʊ] at the end.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_00.mp3",
+    "raw_s": 0.72,
+    "trimmed_s": 0.61,
+    "cut_ms": [
+     0,
+     110
+    ]
+   },
+   "Eva": {
+    "file": "Eva_00.mp3",
+    "raw_s": 0.72,
+    "trimmed_s": 0.72,
+    "cut_ms": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "group": "Vowels",
+  "text": "paso, peso, piso, poso, puso",
+  "focus": "All five vowels, each short and steady; none reduced to schwa.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_01.mp3",
+    "raw_s": 4.64,
+    "trimmed_s": 4.61,
+    "cut_ms": [
+     0,
+     30
+    ]
+   },
+   "Eva": {
+    "file": "Eva_01.mp3",
+    "raw_s": 4.32,
+    "trimmed_s": 4.32,
+    "cut_ms": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "group": "Vowels",
+  "text": "murciélago",
+  "focus": "Every vowel full and unreduced, stress on -cié-; peninsular [θ].",
+  "clips": {
+   "Martin": {
+    "file": "Martin_02.mp3",
+    "raw_s": 1.2,
+    "trimmed_s": 1.06,
+    "cut_ms": [
+     0,
+     140
+    ]
+   },
+   "Eva": {
+    "file": "Eva_02.mp3",
+    "raw_s": 1.04,
+    "trimmed_s": 0.99,
+    "cut_ms": [
+     0,
+     50
+    ]
+   }
+  }
+ },
+ {
+  "group": "R sounds",
+  "text": "pero, perro",
+  "focus": "One tap [ɾ] versus a trill [r]: one brief gap versus several.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_03.mp3",
+    "raw_s": 1.68,
+    "trimmed_s": 1.53,
+    "cut_ms": [
+     0,
+     150
+    ]
+   },
+   "Eva": {
+    "file": "Eva_03.mp3",
+    "raw_s": 1.6,
+    "trimmed_s": 1.56,
+    "cut_ms": [
+     0,
+     40
+    ]
+   }
+  }
+ },
+ {
+  "group": "R sounds",
+  "text": "Roberto",
+  "focus": "Initial trill, then a tap before the dental [t].",
+  "clips": {
+   "Martin": {
+    "file": "Martin_04.mp3",
+    "raw_s": 0.88,
+    "trimmed_s": 0.88,
+    "cut_ms": [
+     0,
+     0
+    ]
+   },
+   "Eva": {
+    "file": "Eva_04.mp3",
+    "raw_s": 0.88,
+    "trimmed_s": 0.88,
+    "cut_ms": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "group": "R sounds",
+  "text": "tres tristes tigres",
+  "focus": "Taps in clusters, unaspirated dental [t].",
+  "clips": {
+   "Martin": {
+    "file": "Martin_05.mp3",
+    "raw_s": 1.76,
+    "trimmed_s": 1.71,
+    "cut_ms": [
+     0,
+     50
+    ]
+   },
+   "Eva": {
+    "file": "Eva_05.mp3",
+    "raw_s": 2.0,
+    "trimmed_s": 1.93,
+    "cut_ms": [
+     0,
+     70
+    ]
+   }
+  }
+ },
+ {
+  "group": "Soft b, d, g",
+  "text": "nada",
+  "focus": "Intervocalic d is a soft [ð], not a stop and not an English flap.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_06.mp3",
+    "raw_s": 0.8,
+    "trimmed_s": 0.7,
+    "cut_ms": [
+     0,
+     100
+    ]
+   },
+   "Eva": {
+    "file": "Eva_06.mp3",
+    "raw_s": 0.88,
+    "trimmed_s": 0.88,
+    "cut_ms": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "group": "Soft b, d, g",
+  "text": "agua",
+  "focus": "Soft [ɣ]: the tongue never quite closes.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_07.mp3",
+    "raw_s": 0.8,
+    "trimmed_s": 0.8,
+    "cut_ms": [
+     0,
+     0
+    ]
+   },
+   "Eva": {
+    "file": "Eva_07.mp3",
+    "raw_s": 0.8,
+    "trimmed_s": 0.66,
+    "cut_ms": [
+     0,
+     140
+    ]
+   }
+  }
+ },
+ {
+  "group": "Soft b, d, g",
+  "text": "abogado",
+  "focus": "[β], [ɣ] and [ð] in one word, no full closures.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_08.mp3",
+    "raw_s": 0.96,
+    "trimmed_s": 0.86,
+    "cut_ms": [
+     0,
+     100
+    ]
+   },
+   "Eva": {
+    "file": "Eva_08.mp3",
+    "raw_s": 0.8,
+    "trimmed_s": 0.8,
+    "cut_ms": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "group": "Stops",
+  "text": "patata",
+  "focus": "Unaspirated [p] and [t]: voicing starts almost at once.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_09.mp3",
+    "raw_s": 0.8,
+    "trimmed_s": 0.8,
+    "cut_ms": [
+     0,
+     0
+    ]
+   },
+   "Eva": {
+    "file": "Eva_09.mp3",
+    "raw_s": 0.96,
+    "trimmed_s": 0.82,
+    "cut_ms": [
+     0,
+     140
+    ]
+   }
+  }
+ },
+ {
+  "group": "Stops",
+  "text": "tomate",
+  "focus": "Dental, unaspirated [t]; final e stays [e], not [eɪ].",
+  "clips": {
+   "Martin": {
+    "file": "Martin_10.mp3",
+    "raw_s": 0.8,
+    "trimmed_s": 0.79,
+    "cut_ms": [
+     0,
+     10
+    ]
+   },
+   "Eva": {
+    "file": "Eva_10.mp3",
+    "raw_s": 0.8,
+    "trimmed_s": 0.8,
+    "cut_ms": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "group": "Peninsular sounds",
+  "text": "zapato",
+  "focus": "Initial [θ], then unaspirated stops.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_11.mp3",
+    "raw_s": 1.04,
+    "trimmed_s": 0.9,
+    "cut_ms": [
+     0,
+     140
+    ]
+   },
+   "Eva": {
+    "file": "Eva_11.mp3",
+    "raw_s": 0.96,
+    "trimmed_s": 0.85,
+    "cut_ms": [
+     0,
+     110
+    ]
+   }
+  }
+ },
+ {
+  "group": "Peninsular sounds",
+  "text": "cerveza",
+  "focus": "Two [θ], soft [β] after r, tap.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_12.mp3",
+    "raw_s": 1.04,
+    "trimmed_s": 0.93,
+    "cut_ms": [
+     0,
+     110
+    ]
+   },
+   "Eva": {
+    "file": "Eva_12.mp3",
+    "raw_s": 1.04,
+    "trimmed_s": 0.95,
+    "cut_ms": [
+     0,
+     90
+    ]
+   }
+  }
+ },
+ {
+  "group": "Peninsular sounds",
+  "text": "trabajo",
+  "focus": "Velar [x] with real friction, soft [β].",
+  "clips": {
+   "Martin": {
+    "file": "Martin_13.mp3",
+    "raw_s": 0.8,
+    "trimmed_s": 0.8,
+    "cut_ms": [
+     0,
+     0
+    ]
+   },
+   "Eva": {
+    "file": "Eva_13.mp3",
+    "raw_s": 0.96,
+    "trimmed_s": 0.85,
+    "cut_ms": [
+     0,
+     110
+    ]
+   }
+  }
+ },
+ {
+  "group": "Peninsular sounds",
+  "text": "mañana",
+  "focus": "Palatal [ɲ] as one sound, not [nj].",
+  "clips": {
+   "Martin": {
+    "file": "Martin_14.mp3",
+    "raw_s": 0.96,
+    "trimmed_s": 0.96,
+    "cut_ms": [
+     0,
+     0
+    ]
+   },
+   "Eva": {
+    "file": "Eva_14.mp3",
+    "raw_s": 0.88,
+    "trimmed_s": 0.88,
+    "cut_ms": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "group": "Peninsular sounds",
+  "text": "llueve",
+  "focus": "[ʝ] onset, then a [we] diphthong.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_15.mp3",
+    "raw_s": 0.8,
+    "trimmed_s": 0.78,
+    "cut_ms": [
+     0,
+     20
+    ]
+   },
+   "Eva": {
+    "file": "Eva_15.mp3",
+    "raw_s": 0.8,
+    "trimmed_s": 0.73,
+    "cut_ms": [
+     0,
+     70
+    ]
+   }
+  }
+ },
+ {
+  "group": "Stress and intonation",
+  "text": "término, termino, terminó",
+  "focus": "Stress moves: watch the pitch peak shift from syllable to syllable.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_16.mp3",
+    "raw_s": 2.88,
+    "trimmed_s": 2.88,
+    "cut_ms": [
+     0,
+     0
+    ]
+   },
+   "Eva": {
+    "file": "Eva_16.mp3",
+    "raw_s": 2.96,
+    "trimmed_s": 2.78,
+    "cut_ms": [
+     0,
+     180
+    ]
+   }
+  }
+ },
+ {
+  "group": "Stress and intonation",
+  "text": "Tienes hambre.",
+  "focus": "Statement: pitch falls at the end.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_17.mp3",
+    "raw_s": 1.04,
+    "trimmed_s": 0.99,
+    "cut_ms": [
+     0,
+     50
+    ]
+   },
+   "Eva": {
+    "file": "Eva_17.mp3",
+    "raw_s": 1.28,
+    "trimmed_s": 1.14,
+    "cut_ms": [
+     0,
+     140
+    ]
+   }
+  }
+ },
+ {
+  "group": "Stress and intonation",
+  "text": "¿Tienes hambre?",
+  "focus": "Yes/no question: pitch rises at the end.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_18.mp3",
+    "raw_s": 0.96,
+    "trimmed_s": 0.91,
+    "cut_ms": [
+     50,
+     0
+    ]
+   },
+   "Eva": {
+    "file": "Eva_18.mp3",
+    "raw_s": 1.04,
+    "trimmed_s": 1.04,
+    "cut_ms": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "group": "Stress and intonation",
+  "text": "¿Qué hora es?",
+  "focus": "Wh-question: mostly falling, with vowels linked across words.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_19.mp3",
+    "raw_s": 0.96,
+    "trimmed_s": 0.93,
+    "cut_ms": [
+     0,
+     30
+    ]
+   },
+   "Eva": {
+    "file": "Eva_19.mp3",
+    "raw_s": 1.04,
+    "trimmed_s": 1.04,
+    "cut_ms": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "group": "Phrases",
+  "text": "Me gustaría un café con leche, por favor.",
+  "focus": "Linking across words, even rhythm, pure vowels.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_20.mp3",
+    "raw_s": 2.64,
+    "trimmed_s": 2.62,
+    "cut_ms": [
+     0,
+     20
+    ]
+   },
+   "Eva": {
+    "file": "Eva_20.mp3",
+    "raw_s": 2.64,
+    "trimmed_s": 2.52,
+    "cut_ms": [
+     0,
+     120
+    ]
+   }
+  }
+ },
+ {
+  "group": "Phrases",
+  "text": "Lo siento, no lo sé.",
+  "focus": "Short, even syllables; [o] and [e] without glides.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_21.mp3",
+    "raw_s": 2.0,
+    "trimmed_s": 1.87,
+    "cut_ms": [
+     0,
+     130
+    ]
+   },
+   "Eva": {
+    "file": "Eva_21.mp3",
+    "raw_s": 2.08,
+    "trimmed_s": 2.02,
+    "cut_ms": [
+     0,
+     60
+    ]
+   }
+  }
+ }
+]
