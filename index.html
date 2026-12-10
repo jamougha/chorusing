@@ -39,6 +39,8 @@ select{height:50px;border:1px solid var(--rule);border-radius:10px;background:va
 [data-phase=record] #go i{background:#fff;border-radius:3px}
 [data-phase=record] #go::after{content:"";position:absolute;inset:-6px;border-radius:999px;border:2px solid var(--rec);animation:pulse 1.1s ease-out infinite}
 @keyframes pulse{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.07)}}
+#ab{height:56px;border-radius:999px;padding:0 22px 0 18px;font-size:18px;font-weight:600;gap:0}
+#ab .dot+.dot{margin:0 10px 0 -3px}
 .stat{flex:1 1 240px;display:grid;gap:7px}
 #status{font-size:15px;color:var(--mute)}
 #meter{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;visibility:hidden}
@@ -56,6 +58,7 @@ select{height:50px;border:1px solid var(--rule);border-radius:10px;background:va
 <p class="focus" id="focus"></p>
 <div class="bar">
   <button id="go" type="button"><i></i><span>Start</span></button>
+  <button id="ab" class="btn" type="button" disabled aria-label="Play reference, then you"><span class="dot" style="background:var(--ref)"></span><span class="dot" style="background:var(--you)"></span>A–B</button>
   <div class="stat"><div id="status">Press Start or Space. You'll hear the reference, then a beep, then it records.</div><div id="meter"><i></i></div></div>
 </div>
 
@@ -116,7 +119,7 @@ select{height:50px;border:1px solid var(--rule);border-radius:10px;background:va
     <button class="btn" id="bAba" type="button" disabled>A–B–A</button>
     <button class="btn" id="bSave" type="button" disabled>Save take (.wav)</button>
   </div>
-  <p class="keys">Keys: Space start or try again · R reference · Y you · A reference–you–reference · ← → previous or next item</p>
+  <p class="keys">Keys: Space start or try again · B reference then you · R reference · Y you · A reference–you–reference · ← → previous or next item</p>
 </section>
 
 <style>
@@ -383,11 +386,11 @@ async function run() {
 function cancel() { token++; cap = null; stopPlayback(); setPhase(curTake() ? 'done' : 'idle') }
 async function replay(which) {
   const t = curTake();
-  if (!st.ref || ((which === 'you' || which === 'aba') && !t)) return;
+  if (!st.ref || (which !== 'ref' && !t)) return;
   if (st.phase === 'record' || st.phase === 'busy') return;
   const tk = ++token; stopPlayback(); await ensureAudio();
   if (st.phase !== 'done' && st.phase !== 'idle') setPhase(t ? 'done' : 'idle');
-  const seq = which === 'ref' ? [['ref']] : which === 'you' ? [['you']] : [['ref'], ['you'], ['ref']];
+  const seq = which === 'ref' ? [['ref']] : which === 'you' ? [['you']] : which === 'ab' ? [['ref'], ['you']] : [['ref'], ['you'], ['ref']];
   for (let i = 0; i < seq.length; i++) {
     if (i) { await sleep(350); if (tk !== token) return }
     const who = seq[i][0];
@@ -409,7 +412,7 @@ function setPhase(p, msg, isErr) {
     done: 'Replay below, or press Try again.'}[p];
   statusEl.classList.toggle('err', !!isErr);
   $('#bRef').disabled = !st.ref;
-  $('#bYou').disabled = $('#bAba').disabled = $('#bSave').disabled = !has;
+  $('#bYou').disabled = $('#bAba').disabled = $('#bSave').disabled = $('#ab').disabled = !has;
   if (p === 'record') tick();
 }
 function selectItem(i) {
@@ -585,6 +588,7 @@ vsel.addEventListener('change', () => { st.voice = vsel.value; store.set('voice'
 $('#bRef').addEventListener('click', () => replay('ref'));
 $('#bYou').addEventListener('click', () => replay('you'));
 $('#bAba').addEventListener('click', () => replay('aba'));
+$('#ab').addEventListener('click', () => replay('ab'));
 $('#bSave').addEventListener('click', () => {
   const t = curTake(); if (!t) return;
   const a = document.createElement('a'), d = new Date(), p = n => String(n).padStart(2, '0');
@@ -613,6 +617,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'r' || e.key === 'R') replay('ref');
   else if (e.key === 'y' || e.key === 'Y') replay('you');
   else if (e.key === 'a' || e.key === 'A') replay('aba');
+  else if (e.key === 'b' || e.key === 'B') replay('ab');
   else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); selectItem(st.idx + (e.key === 'ArrowRight' ? 1 : -1)) }
 });
 const ro = new ResizeObserver(() => draw()); ro.observe($('.viz'));
