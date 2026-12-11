@@ -503,6 +503,17 @@ function drawSpec(c, an, who) {
   }
   const Tt = sharedT(), img = specImage(an), w = pw * (an.sp.n * an.sp.hop) / Tt, x0 = L + pw * an.sp.off / Tt;
   g.imageSmoothingEnabled = true; g.drawImage(img, x0, T, Math.min(w, L + pw - x0), ph);
+  // Dotted guides at each kHz label, for comparing formant heights between the two panels.
+  // Alternating background-coloured and grey dots stay visible on both light and dark parts of the picture.
+  g.save(); g.lineWidth = dpr; g.setLineDash([2 * dpr, 2 * dpr]); g.globalAlpha = 0.9;
+  for (let k = kstep; k < st.fmax; k += kstep) {
+    const y = Math.round(T + ph * (1 - k / st.fmax)) + 0.5;
+    for (const [col, off] of [[C.bg, 0], [C.mute, 2 * dpr]]) {
+      g.strokeStyle = col; g.lineDashOffset = off;
+      g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke();
+    }
+  }
+  g.restore();
   timeTicks(g, C, dpr, L, pw, T + ph, Tt);
   if (!st.pitchOn) return;
   const col = who === 'ref' ? C.ref : C.you;
