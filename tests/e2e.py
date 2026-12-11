@@ -35,7 +35,11 @@ def fake_mic(path, clip=None):
         b = subprocess.run(["ffmpeg", "-v", "error", "-i", str(clip), "-ac", "1", "-ar", str(SR), "-f", "s16le", "-"],
                            capture_output=True, check=True).stdout
         x = np.frombuffer(b, np.int16).astype(np.float32) / 32768 * 0.4
-        parts = [sil(2.5), x + sil(len(x) / SR)[:len(x)], sil(2.5)]
+        # The page's 880 Hz "speak now" beep leaking into the mic 0.6 s before speech, as on a phone speaker.
+        # The loop is mostly pre-beep silence, so most takes start recording before the beep.
+        t = np.arange(int(SR * 0.08)) / SR
+        beep = (0.3 * np.sin(2 * np.pi * 880 * t) * np.minimum(1, np.minimum(t, 0.08 - t) / 0.01)).astype(np.float32)
+        parts = [sil(3.5), beep + sil(0.08)[:len(beep)], sil(0.6), x + sil(len(x) / SR)[:len(x)], sil(1.2)]
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "pcm_s16le", str(path)],
                    input=np.concatenate(parts).tobytes(), check=True)
 

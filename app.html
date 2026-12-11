@@ -149,7 +149,7 @@ const DATA = __DATA__;
 const $ = s => document.querySelector(s);
 const sel = $('#item'), vsel = $('#voice'), go = $('#go'), statusEl = $('#status'), meterEl = $('#meter>i');
 const st = {idx: 0, voice: 'Martin', phase: 'idle', ref: null, refP: null, takes: {}, cur: -1, view: 'spec', fmax: 5000, pitchOn: true, stretch: true};
-const M = {L: 46, R: 42, T: 6, B: 20};
+const M = {L: 46, R: 42, T: 6, B: 20}, BEEP_HZ = 880;
 let ctx = null, mic = null, cap = null, token = 0, playing = [], anim = 0, level = 0;
 const refCache = new Map();
 const decoder = new OfflineAudioContext(1, 1, 44100);
@@ -206,7 +206,7 @@ function stopPlayback() {
 function beep() {
   return new Promise(r => {
     const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
-    o.frequency.value = 880;
+    o.frequency.value = BEEP_HZ;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.07, t + 0.01); g.gain.linearRampToValueAtTime(0, t + 0.08);
     o.connect(g); g.connect(ctx.destination); o.onended = r; o.start(t); o.stop(t + 0.09);
   });
@@ -306,15 +306,26 @@ function pitch(x) {
 
 /* ---------- recording with automatic stop ---------- */
 function startCapture(maxDur) {
-  cap = {chunks: [], lv: [], n: 0, sr: ctx.sampleRate, noise: 0, voiced: 0, speechAt: -1, lastLoud: 0, maxDur, tok: token};
+  cap = {chunks: [], lv: [], n: 0, sr: ctx.sampleRate, noise: 0, voiced: 0, speechAt: -1, lastLoud: 0, skip: 0, maxDur, tok: token};
   tick();
+}
+// Share of a chunk's energy at the beep frequency (Goertzel): about 1 for the beep, at most ~0.35 for speech.
+function beepShare(d, sr, e) {
+  const k = 2 * Math.cos(2 * Math.PI * BEEP_HZ / sr); let s1 = 0, s2 = 0;
+  for (let i = 0; i < d.length; i++) { const s0 = d[i] + k * s1 - s2; s2 = s1; s1 = s0 }
+  return e > 0 ? (s1 * s1 + s2 * s2 - k * s1 * s2) / (e * d.length / 2) : 0;
 }
 function onChunk(d) {
   const c = cap;
   c.chunks.push(new Float32Array(d)); c.n += d.length;
   let e = 0; for (let i = 0; i < d.length; i++) e += d[i] * d[i];
   const r = Math.sqrt(e / d.length), t = c.n / c.sr;
-  c.lv.push(r); level = r;
+  level = r;
+  // Our own "speak now" beep coming back through the mic (phone speakers, Bluetooth delay): drop it and 50 ms after.
+  const isBeep = c.speechAt < 0 && r > 0.002 && beepShare(d, c.sr, e) > 0.7;
+  if (isBeep) c.skip = c.n + Math.round(0.05 * c.sr);
+  if (isBeep || c.n <= c.skip) return;
+  c.lv.push(r);
   if (c.lv.length === 8) c.noise = c.lv.slice().sort((a, b) => a - b)[3];
   if (c.lv.length < 8) return;
   c.noise = Math.min(c.noise, Math.max(r, 1e-5));                  // adapts down if you started talking straight away
@@ -353,7 +364,7 @@ async function finishTake(c, why) {
   setPhase('busy');
   const x = new Float32Array(c.n); let o = 0;
   for (const ch of c.chunks) { x.set(ch, o); o += ch.length }
-  const y = trim(x, c.sr);
+  const y = trim(x.subarray(Math.min(c.skip, c.n)), c.sr);
   if (!y) return setPhase('idle', 'Couldn’t find speech in that recording. Try again a little louder.', true);
   const buf = ctx.createBuffer(1, y.length, c.sr); buf.copyToChannel(y, 0);
   const an = await analyse(buf);
@@ -379,7 +390,9 @@ async function run() {
   const r = await st.refP; if (tk !== token) return;
   setPhase('listen');
   await play(r.buf, 'ref'); if (tk !== token) return;
-  await sleep(150); await beep(); await sleep(130); if (tk !== token) return;
+  await sleep(150); await beep();
+  const lag = Math.min(0.4, (ctx.outputLatency || 0) + (ctx.baseLatency || 0));   // the beep is still on its way to the speaker
+  await sleep(130 + lag * 1000); if (tk !== token) return;
   setPhase('record');
   startCapture(r.buf.duration * 2.5 + 1.5);
 }
