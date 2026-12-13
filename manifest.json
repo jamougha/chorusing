@@ -548,5 +548,80 @@
     ]
    }
   }
+ },
+ {
+  "group": "Phrases",
+  "text": "Bebo té verde cada día.",
+  "focus": "Close both lips for the first b, then soften the second b and the v in verde to [β].",
+  "clips": {
+   "Martin": {
+    "file": "Martin_22.mp3",
+    "raw_s": 2.0,
+    "trimmed_s": 1.85,
+    "cut_ms": [
+     0,
+     150
+    ]
+   },
+   "Eva": {
+    "file": "Eva_22.mp3",
+    "raw_s": 1.84,
+    "trimmed_s": 1.79,
+    "cut_ms": [
+     0,
+     50
+    ]
+   }
+  }
+ },
+ {
+  "group": "Phrases",
+  "text": "Profesora, ¿qué tal?",
+  "focus": "Tap [ɾ] briefly in pro- and -ra. Follow the pitch from profesora into ¿qué tal?",
+  "clips": {
+   "Martin": {
+    "file": "Martin_23.mp3",
+    "raw_s": 1.6,
+    "trimmed_s": 1.6,
+    "cut_ms": [
+     0,
+     0
+    ]
+   },
+   "Eva": {
+    "file": "Eva_23.mp3",
+    "raw_s": 1.6,
+    "trimmed_s": 1.6,
+    "cut_ms": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ {
+  "group": "Phrases",
+  "text": "Son seis susurros.",
+  "focus": "Link the two s sounds in seis susurros in one steady hiss, then trill the rr.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_24.mp3",
+    "raw_s": 1.84,
+    "trimmed_s": 1.8,
+    "cut_ms": [
+     0,
+     40
+    ]
+   },
+   "Eva": {
+    "file": "Eva_24.mp3",
+    "raw_s": 1.92,
+    "trimmed_s": 1.88,
+    "cut_ms": [
+     0,
+     40
+    ]
+   }
+  }
  }
 ]

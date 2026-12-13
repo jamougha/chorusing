@@ -20,5 +20,8 @@
   {"group": "Stress and intonation", "text": "¿Tienes hambre?", "focus": "Yes/no question: pitch rises at the end."},
   {"group": "Stress and intonation", "text": "¿Qué hora es?", "focus": "Wh-question: mostly falling, with vowels linked across words."},
   {"group": "Phrases", "text": "Me gustaría un café con leche, por favor.", "focus": "Linking across words, even rhythm, pure vowels."},
-  {"group": "Phrases", "text": "Lo siento, no lo sé.", "focus": "Short, even syllables; [o] and [e] without glides."}
+  {"group": "Phrases", "text": "Lo siento, no lo sé.", "focus": "Short, even syllables; [o] and [e] without glides."},
+  {"group": "Phrases", "text": "Bebo té verde cada día.", "focus": "Close both lips for the first b, then soften the second b and the v in verde to [β]."},
+  {"group": "Phrases", "text": "Profesora, ¿qué tal?", "focus": "Tap [ɾ] briefly in pro- and -ra. Follow the pitch from profesora into ¿qué tal?"},
+  {"group": "Phrases", "text": "Son seis susurros.", "focus": "Link the two s sounds in seis susurros in one steady hiss, then trill the rr."}
 ]
