@@ -23,5 +23,7 @@
   {"group": "Phrases", "text": "Lo siento, no lo sé.", "focus": "Short, even syllables; [o] and [e] without glides."},
   {"group": "Phrases", "text": "Bebo té verde cada día.", "focus": "Close both lips for the first b, then soften the second b and the v in verde to [β]."},
   {"group": "Phrases", "text": "Profesora, ¿qué tal?", "focus": "Tap [ɾ] briefly in pro- and -ra. Follow the pitch from profesora into ¿qué tal?"},
-  {"group": "Phrases", "text": "Son seis susurros.", "focus": "Link the two s sounds in seis susurros in one steady hiss, then trill the rr."}
+  {"group": "Phrases", "text": "Son seis susurros.", "focus": "Link the two s sounds in seis susurros in one steady hiss, then trill the rr."},
+  {"group": "Vowels", "text": "Vender té verde.", "focus": "Keep the e steady before the n and r in vender. Listen for the same vowel in té and verde."},
+  {"group": "Vowels", "text": "Veo el teatro.", "focus": "Move smoothly from e to o in ve-o and from e to a in te-a-tro. Listen for both vowels in each pair."}
 ]

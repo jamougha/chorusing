@@ -623,5 +623,55 @@
     ]
    }
   }
+ },
+ {
+  "group": "Vowels",
+  "text": "Vender té verde.",
+  "focus": "Keep the e steady before the n and r in vender. Listen for the same vowel in té and verde.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_25.mp3",
+    "raw_s": 1.44,
+    "trimmed_s": 1.44,
+    "cut_ms": [
+     0,
+     0
+    ]
+   },
+   "Eva": {
+    "file": "Eva_25.mp3",
+    "raw_s": 1.44,
+    "trimmed_s": 1.41,
+    "cut_ms": [
+     0,
+     30
+    ]
+   }
+  }
+ },
+ {
+  "group": "Vowels",
+  "text": "Veo el teatro.",
+  "focus": "Move smoothly from e to o in ve-o and from e to a in te-a-tro. Listen for both vowels in each pair.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_26.mp3",
+    "raw_s": 1.44,
+    "trimmed_s": 1.3,
+    "cut_ms": [
+     0,
+     140
+    ]
+   },
+   "Eva": {
+    "file": "Eva_26.mp3",
+    "raw_s": 1.28,
+    "trimmed_s": 1.21,
+    "cut_ms": [
+     0,
+     70
+    ]
+   }
+  }
  }
 ]
