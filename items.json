@@ -25,5 +25,7 @@
   {"group": "Phrases", "text": "Profesora, ¿qué tal?", "focus": "Tap [ɾ] briefly in pro- and -ra. Follow the pitch from profesora into ¿qué tal?"},
   {"group": "Phrases", "text": "Son seis susurros.", "focus": "Link the two s sounds in seis susurros in one steady hiss, then trill the rr."},
   {"group": "Vowels", "text": "Vender té verde.", "focus": "Keep the e steady before the n and r in vender. Listen for the same vowel in té and verde."},
-  {"group": "Vowels", "text": "Veo el teatro.", "focus": "Move smoothly from e to o in ve-o and from e to a in te-a-tro. Listen for both vowels in each pair."}
+  {"group": "Vowels", "text": "Veo el teatro.", "focus": "Move smoothly from e to o in ve-o and from e to a in te-a-tro. Listen for both vowels in each pair."},
+  {"group": "R sounds", "text": "raro", "focus": "Word-initial r is a trill [r]; the r between the vowels is a single tap [ɾ]."},
+  {"group": "R sounds", "text": "perro", "focus": "rr between vowels is a trill [r]: several brief closures, not one tap."}
 ]
