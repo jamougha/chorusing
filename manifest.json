@@ -673,5 +673,55 @@
     ]
    }
   }
+ },
+ {
+  "group": "R sounds",
+  "text": "raro",
+  "focus": "Word-initial r is a trill [r]; the r between the vowels is a single tap [ɾ].",
+  "clips": {
+   "Martin": {
+    "file": "Martin_27.mp3",
+    "raw_s": 0.91,
+    "trimmed_s": 0.8,
+    "cut_ms": [
+     0,
+     114
+    ]
+   },
+   "Eva": {
+    "file": "Eva_27.mp3",
+    "raw_s": 0.99,
+    "trimmed_s": 0.92,
+    "cut_ms": [
+     0,
+     73
+    ]
+   }
+  }
+ },
+ {
+  "group": "R sounds",
+  "text": "perro",
+  "focus": "rr between vowels is a trill [r]: several brief closures, not one tap.",
+  "clips": {
+   "Martin": {
+    "file": "Martin_28.mp3",
+    "raw_s": 0.91,
+    "trimmed_s": 0.75,
+    "cut_ms": [
+     0,
+     164
+    ]
+   },
+   "Eva": {
+    "file": "Eva_28.mp3",
+    "raw_s": 0.68,
+    "trimmed_s": 0.68,
+    "cut_ms": [
+     0,
+     0
+    ]
+   }
+  }
  }
 ]
